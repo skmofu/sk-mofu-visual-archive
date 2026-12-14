@@ -30,6 +30,7 @@ dialog{background:var(--paper);border:0;box-shadow:0 24px 80px #1114;width:min(5
 .missing h2{font:500 23px/1.5 var(--serif)}
 .print .by span{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+#ytFull{margin-top:10px;background:#254744}#ytFull:hover{background:var(--red)}
 </style>
 </head>
 <body>
@@ -70,6 +71,7 @@ dialog{background:var(--paper);border:0;box-shadow:0 24px 80px #1114;width:min(5
    <a class="action" id="apple" target="_blank" rel="noopener noreferrer">Apple Music <span class="arrow" aria-hidden="true">↗</span></a>
    <a class="action" id="spotify" target="_blank" rel="noopener noreferrer">Spotify <span class="arrow" aria-hidden="true">↗</span></a>
   </div>
+  <a class="action" id="ytFull" target="_blank" rel="noopener noreferrer" hidden><span class="jp">YouTubeでフル版を聴く</span><span class="eng">Full song on YouTube</span><span class="arrow" aria-hidden="true">↗</span></a>
   <button type="button" id="buy" class="buy" aria-haspopup="dialog"><span class="jp">この曲を購入するには</span><span class="eng">How to buy this song</span><span class="mini">iTunes Store　＋</span></button>
   <div id="where"></div>
   <p class="quiet newTab"><span class="jp">各サービスが別のタブで開きます。配信内容は地域によって異なります。</span><span class="eng">Services open in a new tab. Availability depends on your region.</span></p>
@@ -102,6 +104,7 @@ const data=JSON.parse($('catalog').textContent);
 const fold=s=>s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
 const songs=data.s.map(([n,t,a,l,apple,spotify,other])=>({n,t,a,l,apple,spotify,hay:[t,a,other,t+' '+a].map(fold)}));
 const index=new Map(songs.map(s=>[s.n,s]));
+const fullSongs=Object.freeze({"68":"7BKcIX7LHzc","78":"PrbKhslVQ28","80":"fwISFxLpNt4","85":"AxeHe_xr0oA","91":"rIp4janpOAA","95":"K-mkWP8a4cM","99":"JeDkIJ-rrXU","113":"tPm8bCa3VUs","120":"JEmPBOU10n4","122":"QuLoq6mFz6E","123":"EL-6WzjhyFk","124":"VPX6pHsmeRQ","131":"ekJceIpW3us","133":"PD6wlxOA840"});
 const mixes=data.m.map(([key,name,gloss,full,end,entries,old])=>({key,name,gloss,full,end,entries,old}));
 const findMix=k=>mixes.find(m=>m.key===k);
 const related=n=>mixes.filter(m=>m.entries.some(r=>r[0]===n));
@@ -125,6 +128,9 @@ function card(){
  const style=$('print').style;
  style.setProperty('--cover',['#394459','#524347','#264a49','#42416a','#214f54','#413d33'][s.n%6]);
  style.setProperty('--cx',(65+(s.n*17)%38)+'%');style.setProperty('--cy',(9+(s.n*11)%45)+'%');
+ const full=$('ytFull'),video=fullSongs[s.n];
+ full.hidden=!video;
+ if(video)full.href='https://www.youtube.com/watch?v='+video;else full.removeAttribute('href');
  $('apple').href=s.apple;$('spotify').hidden=!s.spotify;
  if(s.spotify)$('spotify').href=s.spotify;else $('spotify').removeAttribute('href');
  text('indexNo',mode==='mix'?mix.name+' · '+clock(moment===null?0:moment):'SINGLE  /  '+num(s.n));
@@ -247,6 +253,7 @@ function route(initial=false){
  if(mx&&chooseMix(findMix(mx[1]),Number(mx[2]),false,false))return;
  const n=h===''?131:/^\d{1,3}$/.test(h)?Number(h):null;
  if(!index.has(n)){
+  $('ytFull').hidden=true;$('ytFull').removeAttribute('href');
   mode='name';$('play').hidden=true;$('missing').hidden=false;layout(false);
   document.title=tr('曲を探す','Song index')+' | S.K_mofu / K.S_mofu';
   panels();shelf(true);return;
